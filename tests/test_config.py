@@ -16,6 +16,10 @@ def test_settings_defaults_and_relative_policy_path(monkeypatch: pytest.MonkeyPa
         "PORT",
         "POLICY_DIR",
         "REQUEST_TIMEOUT_SECONDS",
+        "BM25_CANDIDATES",
+        "VECTOR_CANDIDATES",
+        "CONTEXT_CHUNKS",
+        "RRF_K",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -30,6 +34,10 @@ def test_settings_defaults_and_relative_policy_path(monkeypatch: pytest.MonkeyPa
     assert settings.port == 8000
     assert settings.policy_dir == PROJECT_ROOT / "policies"
     assert settings.request_timeout_seconds == 55
+    assert settings.bm25_candidates == 5
+    assert settings.vector_candidates == 5
+    assert settings.context_chunks == 5
+    assert settings.rrf_k == 60
 
 
 def test_settings_read_provider_values_from_environment(
@@ -45,6 +53,10 @@ def test_settings_read_provider_values_from_environment(
     monkeypatch.setenv("PORT", "8123")
     monkeypatch.setenv("POLICY_DIR", str(tmp_path))
     monkeypatch.setenv("REQUEST_TIMEOUT_SECONDS", "50")
+    monkeypatch.setenv("BM25_CANDIDATES", "4")
+    monkeypatch.setenv("VECTOR_CANDIDATES", "6")
+    monkeypatch.setenv("CONTEXT_CHUNKS", "3")
+    monkeypatch.setenv("RRF_K", "75")
 
     settings = Settings.from_env()
 
@@ -57,6 +69,10 @@ def test_settings_read_provider_values_from_environment(
     assert settings.port == 8123
     assert settings.policy_dir == tmp_path
     assert settings.request_timeout_seconds == 50
+    assert settings.bm25_candidates == 4
+    assert settings.vector_candidates == 6
+    assert settings.context_chunks == 3
+    assert settings.rrf_k == 75
 
 
 def test_invalid_integer_setting_fails_clearly(monkeypatch: pytest.MonkeyPatch) -> None:

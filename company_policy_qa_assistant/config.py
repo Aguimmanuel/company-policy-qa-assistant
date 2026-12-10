@@ -38,6 +38,10 @@ class Settings:
     port: int
     policy_dir: Path
     request_timeout_seconds: int
+    bm25_candidates: int = 5
+    vector_candidates: int = 5
+    context_chunks: int = 5
+    rrf_k: int = 60
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -67,4 +71,8 @@ class Settings:
             port=port,
             policy_dir=policy_dir,
             request_timeout_seconds=request_timeout_seconds,
+            bm25_candidates=_positive_int_env("BM25_CANDIDATES", 5),
+            vector_candidates=_positive_int_env("VECTOR_CANDIDATES", 5),
+            context_chunks=_positive_int_env("CONTEXT_CHUNKS", 5),
+            rrf_k=_positive_int_env("RRF_K", 60),
         )
