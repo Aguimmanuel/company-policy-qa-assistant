@@ -2,6 +2,10 @@
 
 An API-only project for answering employee questions from supplied company policy documents, using policy text as the source of truth and citing supporting sections.
 
+## Policy corpus
+
+Markdown policy sources are stored in `policies/`. The loader discovers the files and numbered level-two sections at runtime; document and section totals are not hard-coded. Each numbered section becomes a chunk, and missing, unreadable, or malformed policy input fails clearly rather than producing a partial corpus.
+
 ## Local setup
 
 Use Python 3.11 or newer. From the repository root, create and activate a virtual environment, install the dependencies, and copy the environment template:
@@ -19,7 +23,7 @@ cp .env.example .env                # Windows PowerShell: Copy-Item .env.example
 python -m company_policy_qa_assistant
 ```
 
-The service listens on `0.0.0.0:8000` by default. Set `PORT` in the environment or `.env` file to use another port. The initial service scaffold exposes `GET /health`:
+The service listens on `0.0.0.0:8000` by default. Set `PORT` in the environment or `.env` file to use another port. The initial API scaffold exposes `GET /health`:
 
 ```bash
 curl http://localhost:8000/health
