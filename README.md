@@ -35,6 +35,10 @@ Expected response:
 {"status":"ok"}
 ```
 
+## Gemini provider settings
+
+The provider adapter defaults to `gemini-3.5-flash-lite` for generation and `gemini-embedding-001` with 3,072 dimensions for embeddings. Set `GEMINI_API_KEY` in the ignored local `.env` file before making provider calls; the health endpoint and offline tests do not need a key. `EMBEDDING_BATCH_SIZE` controls texts sent per embedding request. Batching reduces request overhead, not token processing or model cost.
+
 ## Development checks
 
 Run the test, lint, and type checks from the repository root:
