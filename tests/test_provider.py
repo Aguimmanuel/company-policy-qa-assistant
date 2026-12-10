@@ -5,6 +5,7 @@ import pytest
 from google import genai
 
 from company_policy_qa_assistant.config import Settings
+from company_policy_qa_assistant.prompting import PromptComponents
 from company_policy_qa_assistant.provider import GeminiProvider
 
 
@@ -136,11 +137,13 @@ def test_provider_generates_json_with_selected_model_settings(
     monkeypatch.setattr(genai, "Client", lambda **kwargs: SimpleNamespace(models=FakeModels()))
     provider = GeminiProvider(make_settings())
 
-    result = provider.generate_json("prompt text")
+    prompt = PromptComponents("system rules", "user data", "output contract")
+    result = provider.generate_json(prompt)
 
     assert result == '{"answered":false,"answer":"No evidence.","citations":[]}'
     assert calls[0]["model"] == "gemini-3.5-flash-lite"
-    assert calls[0]["contents"] == "prompt text"
+    assert calls[0]["contents"] == "user data"
+    assert getattr(calls[0]["config"], "system_instruction") == "system rules\n\noutput contract"
     assert getattr(calls[0]["config"], "response_mime_type") == "application/json"
     assert getattr(calls[0]["config"], "temperature") == 0.0
     assert getattr(calls[0]["config"], "max_output_tokens") == 1200

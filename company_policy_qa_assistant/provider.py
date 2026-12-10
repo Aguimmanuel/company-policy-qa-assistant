@@ -7,6 +7,7 @@ from google import genai
 from google.genai import types
 
 from .config import Settings
+from .prompting import PromptComponents
 
 
 class GeminiProvider:
@@ -63,12 +64,14 @@ class GeminiProvider:
 
         return vectors
 
-    def generate_json(self, prompt: str) -> str:
-        """Return non-empty JSON-mode generation text for validation by the service layer."""
+    def generate_json(self, prompt: PromptComponents) -> str:
+        """Generate JSON-mode text from separate instruction, data, and output components."""
+        system_instruction = f"{prompt.system_instruction}\n\n{prompt.output_contract}"
         response = self._client.models.generate_content(
             model=self._settings.generation_model,
-            contents=prompt,
+            contents=prompt.user_content,
             config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
                 response_mime_type="application/json",
                 temperature=0.0,
                 max_output_tokens=1200,
