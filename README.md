@@ -2,9 +2,9 @@
 
 An API-only project for answering employee questions from supplied company policy documents, using policy text as the source of truth and citing supporting sections.
 
-## Policy corpus
+## Policy documents
 
-Markdown policy sources are stored in `policies/`. The loader discovers the files and numbered level-two sections at runtime; document and section totals are not hard-coded. Each numbered section becomes a chunk, and missing, unreadable, or malformed policy input fails clearly rather than producing a partial corpus.
+Markdown policy files are stored in `policies/`. The loader discovers each file and its numbered level-two sections at runtime; document and section totals are not hard-coded. Each numbered section becomes a chunk. Missing, unreadable, or malformed input fails clearly rather than returning a partial set of policy chunks.
 
 ## Local setup
 

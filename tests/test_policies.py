@@ -75,7 +75,7 @@ def test_empty_policy_directory_fails_clearly(tmp_path: Path) -> None:
         load_policy_chunks(tmp_path)
 
 
-def test_unusable_file_aborts_corpus_loading(tmp_path: Path) -> None:
+def test_unusable_file_aborts_policy_loading(tmp_path: Path) -> None:
     (tmp_path / "01_valid.md").write_text("## 1. Purpose\nValid.", encoding="utf-8")
     (tmp_path / "02_invalid.md").write_text("## Appendix\nInvalid.", encoding="utf-8")
 

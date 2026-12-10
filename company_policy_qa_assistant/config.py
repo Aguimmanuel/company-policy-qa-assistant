@@ -41,6 +41,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
+        """Read validated settings and resolve relative paths from the project root."""
         raw_api_key = os.getenv("GEMINI_API_KEY", "").strip()
         raw_policy_dir = Path(_string_env("POLICY_DIR", "policies"))
         policy_dir = (

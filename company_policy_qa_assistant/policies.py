@@ -14,6 +14,7 @@ class PolicyFormatError(ValueError):
 
 
 def parse_policy_text(text: str, doc_id: str) -> list[PolicyChunk]:
+    """Turn numbered Markdown sections into chunks with distinct search and source text."""
     matches = list(NUMBERED_SECTION_RE.finditer(text))
     if not matches:
         raise PolicyFormatError(f"{doc_id}: no numbered level-two sections found")
@@ -52,6 +53,7 @@ def parse_policy_text(text: str, doc_id: str) -> list[PolicyChunk]:
 
 
 def load_policy_chunks(policy_dir: Path) -> list[PolicyChunk]:
+    """Discover Markdown policy files and fail rather than return partial results."""
     if not policy_dir.exists():
         raise PolicyFormatError(f"Policy directory does not exist: {policy_dir}")
     if not policy_dir.is_dir():

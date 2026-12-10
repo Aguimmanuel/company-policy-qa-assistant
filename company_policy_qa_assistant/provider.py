@@ -22,6 +22,7 @@ class GeminiProvider:
         )
 
     def embed_texts(self, texts: list[str], *, task_type: str) -> list[list[float]]:
+        """Embed bounded batches and preserve input order after vector validation."""
         if not texts:
             return []
 
@@ -63,6 +64,7 @@ class GeminiProvider:
         return vectors
 
     def generate_json(self, prompt: str) -> str:
+        """Return non-empty JSON-mode generation text for validation by the service layer."""
         response = self._client.models.generate_content(
             model=self._settings.generation_model,
             contents=prompt,
