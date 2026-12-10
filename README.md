@@ -43,6 +43,10 @@ The provider adapter defaults to `gemini-3.5-flash-lite` for generation and `gem
 
 Use local BM25 top 5 and cosine-similarity top 5 candidates, fuse their ranks with Reciprocal Rank Fusion (`k=60`), and pass the top 5 sections as context. These values are configurable and untuned; no reranker is included initially. The retriever combines ranks rather than adding raw BM25 and vector scores.
 
+## API schemas
+
+Pydantic models define the request and response shapes and validate the JSON draft returned by the generation model. Structural citation rules are checked by the schemas; confirming that a citation belongs to retrieved policy text and that its quote matches the source remains a separate service-layer check.
+
 ## Development checks
 
 Run the test, lint, and type checks from the repository root:
