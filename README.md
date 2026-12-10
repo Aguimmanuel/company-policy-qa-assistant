@@ -4,7 +4,7 @@ An API-only project for answering employee questions from supplied company polic
 
 ## Local setup
 
-Use Python 3.10 or newer. From the repository root, create and activate a virtual environment, install the dependencies, and copy the environment template:
+Use Python 3.11 or newer. From the repository root, create and activate a virtual environment, install the dependencies, and copy the environment template:
 
 ```bash
 python -m venv .venv
@@ -31,10 +31,14 @@ Expected response:
 {"status":"ok"}
 ```
 
-## Tests
+## Development checks
 
-Run the offline test suite from the repository root:
+Run the test, lint, and type checks from the repository root:
 
 ```bash
 python -m pytest -q
+ruff check .
+mypy company_policy_qa_assistant tests
 ```
+
+GitHub Actions runs the same checks on pushes to `develop` and pull requests targeting `main`. The tests are offline and do not require a Gemini API key.
