@@ -31,14 +31,18 @@ def test_api_integrates_policy_loading_retrieval_and_grounded_answer(
     tmp_path: Path,
     monkeypatch,
 ) -> None:
+    policy_opening = "# Annual Leave Policy\nVersion 3.2\nOwner: People & Culture"
+    section_text = "## 1. Entitlement\nEmployees receive **20 working days** of annual leave."
     (tmp_path / "01_annual_leave_policy.md").write_text(
-        "## 1. Entitlement\nEmployees receive **20 working days** of annual leave.",
+        f"FICTIONAL DOCUMENT\n{policy_opening}\n\n{section_text}",
         encoding="utf-8",
     )
+
     class OfflineProvider:
         def __init__(self, settings: Settings) -> None:
             self.embedding_calls: list[tuple[list[str], str]] = []
             self.generation_calls = 0
+            self.prompts: list[PromptComponents] = []
             provider_instances.append(self)
 
         def embed_texts(self, texts: list[str], *, task_type: str) -> list[list[float]]:
@@ -47,6 +51,7 @@ def test_api_integrates_policy_loading_retrieval_and_grounded_answer(
 
         def generate_json(self, prompt: PromptComponents) -> str:
             self.generation_calls += 1
+            self.prompts.append(prompt)
             return json.dumps(
                 {
                     "answered": True,
@@ -93,5 +98,8 @@ def test_api_integrates_policy_loading_retrieval_and_grounded_answer(
     assert len(provider_instances) == 1
     provider = provider_instances[0]
     assert provider.embedding_calls[0][1] == "RETRIEVAL_DOCUMENT"
+    assert provider.embedding_calls[0][0] == [section_text]
     assert [task for _, task in provider.embedding_calls].count("RETRIEVAL_QUERY") == 2
     assert provider.generation_calls == 2
+    assert all("Version 3.2" not in prompt.user_content for prompt in provider.prompts)
+    assert all("Owner: People & Culture" not in prompt.user_content for prompt in provider.prompts)

@@ -14,7 +14,7 @@ class PolicyFormatError(ValueError):
 
 
 def parse_policy_text(text: str, doc_id: str) -> list[PolicyChunk]:
-    """Turn numbered Markdown sections into chunks with distinct search and source text."""
+    """Parse numbered Markdown sections into retrieval-ready policy chunks."""
     matches = list(NUMBERED_SECTION_RE.finditer(text))
     if not matches:
         raise PolicyFormatError(f"{doc_id}: no numbered level-two sections found")
@@ -36,17 +36,15 @@ def parse_policy_text(text: str, doc_id: str) -> list[PolicyChunk]:
         section_source = text[match.start() : end].strip()
         section_number = str(int(match.group(1)))
         title = match.group(2).strip()
-        retrieval_text = section_source
-        if index == 0 and opening_material:
-            retrieval_text = f"{opening_material}\n\n{section_source}"
-
+        front_matter_source = opening_material if index == 0 else ""
         chunks.append(
             PolicyChunk(
                 doc_id=doc_id,
                 section=section_number,
                 title=title,
-                retrieval_text=retrieval_text,
+                retrieval_text=section_source,
                 citation_source=section_source,
+                front_matter_source=front_matter_source,
             )
         )
     return chunks

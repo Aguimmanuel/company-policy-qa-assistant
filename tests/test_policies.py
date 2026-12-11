@@ -24,8 +24,9 @@ def test_parser_creates_one_chunk_per_numbered_section() -> None:
             doc_id="example_policy",
             section="1",
             title="Purpose",
-            retrieval_text="FICTION NOTICE\n# Example Policy\n\n## 1. Purpose\nA purpose.",
+            retrieval_text="## 1. Purpose\nA purpose.",
             citation_source="## 1. Purpose\nA purpose.",
+            front_matter_source="FICTION NOTICE\n# Example Policy",
         ),
         PolicyChunk(
             doc_id="example_policy",
@@ -33,9 +34,13 @@ def test_parser_creates_one_chunk_per_numbered_section() -> None:
             title="Scope",
             retrieval_text="## 2. Scope\nA scope.",
             citation_source="## 2. Scope\nA scope.",
+            front_matter_source="",
         ),
     ]
     assert chunks[0].key == "example_policy#1"
+    assert "FICTION NOTICE" not in chunks[0].retrieval_text
+    assert chunks[0].front_matter_source.startswith("FICTION NOTICE")
+    assert chunks[1].front_matter_source == ""
 
 
 def test_loader_discovers_varied_document_and_section_counts(tmp_path: Path) -> None:

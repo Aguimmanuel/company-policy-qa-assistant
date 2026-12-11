@@ -11,6 +11,7 @@ def make_chunk(
     section: str = "3",
     retrieval_text: str = "## 3. Entitlement\n- Employees receive **20 working days**.",
     citation_source: str = "## 3. Entitlement\n- Employees receive **20 working days**.",
+    front_matter_source: str = "",
 ) -> PolicyChunk:
     return PolicyChunk(
         doc_id=doc_id,
@@ -18,6 +19,7 @@ def make_chunk(
         title="Entitlement",
         retrieval_text=retrieval_text,
         citation_source=citation_source,
+        front_matter_source=front_matter_source,
     )
 
 
@@ -46,20 +48,21 @@ def test_citation_must_match_a_retrieved_section_and_source_quote() -> None:
         )
 
 
-def test_first_section_can_cite_its_retrieved_front_matter() -> None:
+def test_first_section_cannot_cite_separated_front_matter() -> None:
     front_matter = "FICTIONAL DOCUMENT\n# Annual Leave Policy\nOwner: People & Culture"
+    section_text = "## 1. Purpose\nRequesting leave details."
     chunk = make_chunk(
         section="1",
-        retrieval_text=f"{front_matter}\n\n## 1. Purpose\nRequesting leave details.",
-        citation_source="## 1. Purpose\nRequesting leave details.",
+        retrieval_text=section_text,
+        citation_source=section_text,
+        front_matter_source=front_matter,
     )
 
-    validated = validate_citations(
-        [Citation(doc_id=chunk.doc_id, section="1", quote="Owner: People & Culture")],
-        [chunk],
-    )
-
-    assert validated[0].quote == "Owner: People & Culture"
+    with pytest.raises(ValueError, match="not present in source"):
+        validate_citations(
+            [Citation(doc_id=chunk.doc_id, section="1", quote="Owner: People & Culture")],
+            [chunk],
+        )
 
 
 def test_duplicate_citations_are_returned_once() -> None:

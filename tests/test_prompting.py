@@ -64,3 +64,24 @@ def test_prompt_with_no_retrieved_sections_keeps_empty_evidence_explicit() -> No
     assert payload["evidence"] == []
     assert "refuse briefly" in prompt.system_instruction
     assert "citations must be empty" in prompt.output_contract
+
+
+def test_prompt_does_not_send_opening_metadata_as_section_evidence() -> None:
+    front_matter = "# Annual Leave Policy\nVersion 3.2\nOwner: People & Culture"
+    section_text = "## 1. Purpose\nThis policy explains annual leave."
+    chunk = PolicyChunk(
+        doc_id="01_annual_leave_policy",
+        section="1",
+        title="Purpose",
+        retrieval_text=section_text,
+        citation_source=section_text,
+        front_matter_source=front_matter,
+    )
+
+    prompt = build_generation_prompt("What version is this policy?", [chunk])
+    serialized_data = prompt.user_content.removeprefix(f"{USER_DATA_HEADER}\n")
+    payload = json.loads(serialized_data)
+
+    assert payload["evidence"][0]["text"] == section_text
+    assert "Version 3.2" not in prompt.user_content
+    assert "Owner: People & Culture" not in prompt.user_content
