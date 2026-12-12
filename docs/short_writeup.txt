@@ -1,0 +1,54 @@
+COMPANY POLICY Q&A ASSISTANT
+Short Write-up
+================================================================
+
+EVALUATION
+----------------------------------------------------------------
+The final evaluation covered all 15 supplied questions:
+
+    Correct answers:     12
+    Correct refusals:     3
+    Failures:              0
+
+The assistant refused the pension, office-dog, and stock-option questions
+because the supplied policies do not cover them. For the certification
+question, it calculated a repayment of NGN 150,000 and cited the learning
+and annual-leave policies. The responses and manual judgments are recorded
+in results.csv.
+
+OBSERVED FAILURE DURING DEVELOPMENT
+----------------------------------------------------------------
+An earlier request returned HTTP 500 when WSL temporarily failed to resolve
+the Gemini API during policy embedding. A later targeted request and the
+final full evaluation succeeded. This was a network failure, not an
+incorrect policy answer.
+
+KNOWN LIMITATIONS
+----------------------------------------------------------------
+- The first /ask request embeds policy sections lazily. Embeddings are held
+  in process memory, so a restart rebuilds the index and requires Gemini
+  connectivity.
+
+- Retrieval uses an untuned baseline: BM25 top 5, vector top 5, RRF k=60,
+  and top-5 context. There is no reranker or independent relevance
+  threshold, so weak matches can reach the model and out-of-scope refusals
+  partly depend on model judgment.
+
+- Citation checks verify that a quote appears in a retrieved source
+  section. They do not prove that every answer claim follows from the
+  cited text.
+
+- The API receives no employee profile or role data. It can state policy
+  conditions but cannot verify whether they apply to a particular person.
+
+- The evaluation covers only 15 questions. Temperature 0.0 reduces
+  sampling variation but does not guarantee identical responses on repeat
+  calls.
+
+IMPROVEMENTS
+----------------------------------------------------------------
+Evaluate a broader set of employee questions and tune retrieval based on
+missed evidence and irrelevant matches. Add bounded retries for transient
+provider failures, while preserving the final error when retries are
+exhausted. Add stronger checks that answer claims are supported by their
+citations.
