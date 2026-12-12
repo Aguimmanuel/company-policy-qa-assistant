@@ -103,6 +103,8 @@ The evaluator sends all 15 questions from `reference-materials/test_questions.cs
 
 GitHub Actions runs tests, Ruff, and mypy on pushes to `develop` and pull requests targeting `main`. The automated tests are offline; the live evaluation requires the Gemini API key.
 
+The short write-up is at `docs/short_writeup.txt`; the demo video is at `demo/demo_video.mp4`.
+
 ## Evaluation results
 
 The submitted 15-question run reports:
